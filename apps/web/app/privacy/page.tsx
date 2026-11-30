@@ -36,6 +36,27 @@ export default function PrivacyPage() {
         <p className="text-gray-700">
           当サイトは、サービス改善のためGoogleアナリティクス等のアクセス解析ツールを利用する場合があります。
           これらのツールはCookieを利用してデータを収集しますが、個人を特定する情報は含まれません。
+          また、当サイトはGoogleアナリティクスの「Googleシグナル」機能を利用し、Googleが収集した年齢・性別・興味関心等の統計情報を、
+          サイトを訪れたユーザーを特定しない形で集計・分析に利用する場合があります。
+          この機能によるデータ収集を望まない場合は、
+          <a
+            href="https://adssettings.google.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-orange-600 hover:underline"
+          >
+            Google広告設定
+          </a>
+          から広告のパーソナライズを無効にするか、
+          <a
+            href="https://tools.google.com/dlpage/gaoptout"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-orange-600 hover:underline"
+          >
+            Googleアナリティクス オプトアウト アドオン
+          </a>
+          をご利用ください。
         </p>
       </section>
 
