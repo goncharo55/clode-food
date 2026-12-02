@@ -14,13 +14,12 @@ export default function AboutPage() {
       <section className="mt-6 space-y-2">
         <h2 className="text-lg font-bold">運営者</h2>
         <p className="text-gray-700">
-          個人運営（運営者名を記載してください）
+          個人運営（ごんちゃろ）
           <br />
           お問い合わせ:{" "}
           <a href="mailto:gokimaru.poke@gmail.com" className="text-orange-600 hover:underline">
             gokimaru.poke@gmail.com
           </a>
-          （実際に使用する連絡先アドレスに変更してください）
         </p>
       </section>
 
