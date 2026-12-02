@@ -21,9 +21,6 @@ export default function ContactPage() {
           gokimaru.poke@gmail.com 宛にメールを送る
         </a>
       </p>
-      <p className="mt-2 text-sm text-gray-500">
-        （実際に運用する際は、常時確認できる連絡先アドレスに変更してください）
-      </p>
     </div>
   );
 }
