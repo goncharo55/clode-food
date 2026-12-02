@@ -7,7 +7,7 @@ import { chainEmoji } from "@/lib/chainVisuals";
 import { CampaignBadges } from "@/components/CampaignBadges";
 import CampaignCard from "@/components/CampaignCard";
 import ReactionButtons from "@/components/ReactionButtons";
-import { formatPeriodJa, formatDateJa } from "@/lib/dates";
+import { formatPeriodJa, formatDateJa, formatDateMonthDayJa } from "@/lib/dates";
 import { campaignLinkUrl } from "@/lib/campaignLink";
 import { SITE_URL } from "@/lib/site";
 
@@ -30,7 +30,8 @@ export async function generateMetadata({
   const campaign = await getCampaignById(id);
   if (!campaign) return {};
 
-  const title = `${campaign.title}はいつまで？｜${campaign.chain.name}`;
+  const untilSuffix = campaign.endDate ? `【${formatDateMonthDayJa(campaign.endDate)}まで】` : "";
+  const title = `${campaign.title}はいつまで？${untilSuffix}`;
   const description =
     `${campaign.chain.name}（チェーン店）の期間限定「${campaign.title}」はいつまで？` +
     `${formatPeriodJa(campaign.startDate, campaign.endDate)}。対象商品・対象店舗の詳細を紹介。` +
@@ -204,7 +205,9 @@ export default async function CampaignDetailPage({
       </Link>
 
       <h1 className="mt-2 text-3xl font-bold text-gray-900">{campaign.title}</h1>
-      <p className="mt-1 text-lg font-semibold text-orange-600">はいつまで？</p>
+      <p className="mt-1 text-lg font-semibold text-orange-600">
+        はいつまで？{campaign.endDate && `【${formatDateMonthDayJa(campaign.endDate)}まで】`}
+      </p>
       <p className="mt-1 text-xs text-gray-400">情報更新日: {formatDateJa(campaign.updatedAt)}</p>
 
       <div className="mt-3">

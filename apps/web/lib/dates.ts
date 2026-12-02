@@ -66,6 +66,14 @@ export function formatDateJa(date: Date): string {
   }).format(date);
 }
 
+/** タイトル表示用: 年を省いた「12月31日」形式 */
+export function formatDateMonthDayJa(date: Date): string {
+  return new Intl.DateTimeFormat("ja-JP", {
+    month: "long",
+    day: "numeric",
+  }).format(date);
+}
+
 export function formatDateShortJa(date: Date): string {
   return new Intl.DateTimeFormat("ja-JP", {
     month: "numeric",
