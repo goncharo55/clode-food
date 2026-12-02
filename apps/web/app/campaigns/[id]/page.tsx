@@ -308,6 +308,32 @@ export default async function CampaignDetailPage({
         <p className="mt-6 leading-relaxed text-gray-700">{campaign.description}</p>
       )}
 
+      {campaign.tasteComment && (
+        <section className="mt-6 rounded-xl border border-orange-200 bg-orange-50 p-4">
+          <h2 className="flex items-center gap-2 text-sm font-bold text-orange-700">
+            🍴 実食メモ
+            {typeof campaign.tasteRating === "number" && (
+              <span aria-label={`評価${campaign.tasteRating}点`} className="text-base tracking-tight">
+                {"★".repeat(campaign.tasteRating)}
+                {"☆".repeat(Math.max(0, 5 - campaign.tasteRating))}
+              </span>
+            )}
+          </h2>
+          {campaign.tastePhotoUrl && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={campaign.tastePhotoUrl}
+              alt={`${campaign.title}を実際に食べたときの写真`}
+              className="mt-3 w-full rounded-lg border border-orange-200 object-cover"
+            />
+          )}
+          <p className="mt-3 leading-relaxed text-gray-800">{campaign.tasteComment}</p>
+          {campaign.tastedAt && (
+            <p className="mt-2 text-xs text-gray-500">{formatDateJa(campaign.tastedAt)}に実食</p>
+          )}
+        </section>
+      )}
+
       <section className="mt-10">
         <h2 className="text-lg font-bold">よくある質問</h2>
         <dl className="mt-4 space-y-4">

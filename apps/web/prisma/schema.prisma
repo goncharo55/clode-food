@@ -50,6 +50,10 @@ model Campaign {
   status             CampaignStatus  @default(draft)
   featured           Boolean         @default(false)
   extractionMetadata Json?
+  tasteRating        Int?
+  tasteComment       String?
+  tastePhotoUrl      String?
+  tastedAt           DateTime?
   areas              CampaignArea[]
   reactionCounts     CampaignReactionCount[]
   reactionVotes      CampaignReactionVote[]
