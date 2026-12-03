@@ -28,6 +28,18 @@ export default function Footer() {
           <Link href="/ranking" className="hover:text-orange-600">
             みんなのランキング
           </Link>
+          <Link href="/ranking/longest" className="hover:text-orange-600">
+            販売期間ランキング
+          </Link>
+          <Link href="/ranking/price" className="hover:text-orange-600">
+            価格ランキング
+          </Link>
+          <Link href="/ranking/chains" className="hover:text-orange-600">
+            チェーン別掲載数
+          </Link>
+          <Link href="/ranking/collab" className="hover:text-orange-600">
+            コラボ企画ランキング
+          </Link>
         </nav>
         <p>&copy; {new Date().getFullYear()} {SITE_NAME}</p>
       </div>
