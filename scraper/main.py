@@ -149,6 +149,10 @@ def run_for_chain(chain_slug: str, module, limit: int) -> None:
             print("  期間限定メニュー・キャンペーンではないと判定されたためスキップ")
             continue
 
+        if not extracted.get("has_food_item", True):
+            print("  グッズ単体・クーポン等で食品・飲料メニューが無いと判定されたためスキップ")
+            continue
+
         start_date = valid_date_or_none(extracted.get("start_date")) or valid_date_or_none(
             item.get("url_date")
         )

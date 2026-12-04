@@ -39,6 +39,16 @@ EXTRACTION_TOOL = {
                     "falseの場合、他のフィールドは分かる範囲で構わない（空でもよい）。"
                 ),
             },
+            "has_food_item": {
+                "type": "boolean",
+                "description": (
+                    "target_productsに実際に食べ物・飲み物の商品が1つ以上含まれていればtrue。"
+                    "ぬいぐるみ・タンブラー・バッグ・文具・缶バッジ等のグッズのみで食品・飲料が"
+                    "一つも無い場合はfalse。クーポン券・ポイント施策・プリカチャージ・アプリ機能"
+                    "リリース・ギフトカード単体など、そもそも具体的な食品メニューが存在しない"
+                    "販促の場合もfalse。"
+                ),
+            },
             "title": {"type": "string", "description": "キャンペーン・商品名"},
             "description": {"type": "string", "description": "1〜2文程度の説明"},
             "start_date": {
@@ -67,7 +77,7 @@ EXTRACTION_TOOL = {
                 "description": "終了日が「なくなり次第終了」等で曖昧、店舗限定の可能性がある等、レビュー時に人が確認すべき注意点",
             },
         },
-        "required": ["is_relevant", "title", "start_date", "target_products", "confidence"],
+        "required": ["is_relevant", "has_food_item", "title", "start_date", "target_products", "confidence"],
     },
 }
 
@@ -86,6 +96,11 @@ def extract_campaign_fields(
 このページは新店舗オープン情報や人事・決算・システム障害のお詫びなど、
 期間限定メニューと無関係なニュースである可能性があります。その場合は
 is_relevantをfalseにしてください（他のフィールドは無理に埋めなくて構いません）。
+
+また、クーポン・ポイント施策・プリカチャージ・アプリ機能リリース・ぬいぐるみやタンブラー等の
+グッズ単体販売など、具体的な食品・飲料メニューを伴わない販促の場合はhas_food_itemをfalseに
+してください（コラボキャンペーンでもドリンク・フード等の実食できる商品が対象に含まれていれば
+has_food_itemはtrueで構いません）。
 
 - 本日の日付: {date.today().isoformat()}
 - 一覧ページでのタイトル候補: {list_title or "(不明)"}
