@@ -8,7 +8,7 @@ import {
 } from "@/lib/queries";
 import CampaignCard from "@/components/CampaignCard";
 import StationSearchForm from "@/components/StationSearchForm";
-import AdSlot from "@/components/AdSlot";
+import AdMaxSlot from "@/components/AdMaxSlot";
 import EventGanttCalendar from "@/components/EventGanttCalendar";
 import RankingList from "@/components/RankingList";
 import { chainEmoji } from "@/lib/chainVisuals";
@@ -117,7 +117,7 @@ export default async function HomePage() {
           </div>
         </section>
 
-        <AdSlot />
+        <AdMaxSlot tagId="4722027003f62d86487b37bd35d2c869" />
 
         <section className="mt-10">
           <div className="flex items-center justify-between">
