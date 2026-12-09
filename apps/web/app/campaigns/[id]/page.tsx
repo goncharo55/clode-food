@@ -62,6 +62,12 @@ export default async function CampaignDetailPage({
   const officialLinkUrl = campaignLinkUrl(campaign, campaign.chain);
   const hasSpecificSourceUrl = Boolean(campaign.sourceUrl?.trim());
 
+  // 構造化データのimageはGoogleがURLとして実際にクロールできる必要があり、
+  // data:URI(PDF埋め込み画像をBase64化したもの)は無効。ページ本文の<img>表示には
+  // data:URIも問題なく使えるため、ここでは構造化データ向けにのみ絞り込む
+  const structuredDataImageUrl =
+    campaign.imageUrl && /^https?:\/\//.test(campaign.imageUrl) ? campaign.imageUrl : undefined;
+
   const sameChainCampaigns = (await getCampaignsByChain(campaign.chainId))
     .filter((c) => c.id !== campaign.id)
     .slice(0, 4);
@@ -111,7 +117,7 @@ export default async function CampaignDetailPage({
           "@type": "Product",
           name: campaign.title,
           description: campaign.description ?? campaign.title,
-          image: campaign.imageUrl ? [campaign.imageUrl] : undefined,
+          image: structuredDataImageUrl ? [structuredDataImageUrl] : undefined,
           brand: { "@type": "Brand", name: campaign.chain.name },
           offers: pricedProducts.map((p) => ({
             "@type": "Offer",
@@ -154,7 +160,7 @@ export default async function CampaignDetailPage({
     startDate: campaign.startDate.toISOString().slice(0, 10),
     ...(campaign.endDate ? { endDate: campaign.endDate.toISOString().slice(0, 10) } : {}),
     description: campaign.description ?? campaign.title,
-    image: campaign.imageUrl ? [campaign.imageUrl] : undefined,
+    image: structuredDataImageUrl ? [structuredDataImageUrl] : undefined,
     url: `${SITE_URL}/campaigns/${campaign.id}`,
     organizer: {
       "@type": "Organization",

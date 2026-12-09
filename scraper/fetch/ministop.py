@@ -19,6 +19,8 @@ from urllib.parse import urljoin
 import requests
 from bs4 import BeautifulSoup
 
+from fetch.common import extract_pdf_image
+
 BASE_URL = "https://www.ministop.co.jp"
 RELEASE_LIST_URL = f"{BASE_URL}/corporate/release/index.html"
 
@@ -103,13 +105,23 @@ def fetch_new_product_links(limit: int = 5) -> list[dict]:
     return items
 
 
+def _fetch_pdf_image(url: str) -> str | None:
+    try:
+        response = _session.get(url, timeout=REQUEST_TIMEOUT_SECONDS)
+        response.raise_for_status()
+        time.sleep(REQUEST_INTERVAL_SECONDS)
+        return extract_pdf_image(response.content)
+    except Exception:
+        return None
+
+
 def fetch_detail(url: str) -> dict:
-    """PDF自体は取得せず、一覧ページから該当エントリの本文要約を組み立てる。"""
+    """本文テキストは一覧ページから組み立て、代表画像だけPDF自体から抽出する。"""
     soup = _get_soup(RELEASE_LIST_URL)
 
     for entry in _iter_entries(soup):
         if entry["url"] == url:
-            return {"text": entry["summary"], "image_url": None}
+            return {"text": entry["summary"], "image_url": _fetch_pdf_image(url)}
 
     # 一覧から消えていた場合(月送り等)は空で返す
     return {"text": "", "image_url": None}

@@ -3,10 +3,11 @@
 
 各リリースの実体はPDFだが、一覧ページ自体に <dt class="newstit"> (日付) /
 <dd class="newstit"> (タイトル) / <dd class="newstxt"> (本文要約) が
-すでに十分な情報量で載っているため、PDFを解析する依存を増やさずに
-一覧ページのテキストをそのままClaude抽出の入力として使う。
-そのため fetch_detail も一覧ページを再取得し、該当リンクの周辺テキストを
-組み立てるだけで、PDF自体はダウンロードしない。
+すでに十分な情報量で載っているため、本文テキストはPDFを解析せず一覧ページの
+テキストをそのままClaude抽出の入力として使う。
+
+ただし代表画像は一覧ページには無くPDF内にしか無いため、画像抽出のためだけに
+PDF自体はダウンロードする(本文解析とは別物。失敗しても本文取得は継続する)。
 """
 
 import time
@@ -14,6 +15,8 @@ from urllib.parse import urljoin
 
 import requests
 from bs4 import BeautifulSoup
+
+from fetch.common import extract_pdf_image
 
 BASE_URL = "https://www.dennys.jp"
 NEWS_LIST_URL = f"{BASE_URL}/news/"
@@ -67,14 +70,24 @@ def fetch_new_product_links(limit: int = 5) -> list[dict]:
     return items
 
 
+def _fetch_pdf_image(url: str) -> str | None:
+    try:
+        response = _session.get(url, timeout=REQUEST_TIMEOUT_SECONDS)
+        response.raise_for_status()
+        time.sleep(REQUEST_INTERVAL_SECONDS)
+        return extract_pdf_image(response.content)
+    except Exception:
+        return None
+
+
 def fetch_detail(url: str) -> dict:
-    """PDF自体は取得せず、一覧ページから該当エントリのタイトル+要約を組み立てる。"""
+    """本文テキストは一覧ページから組み立て、代表画像だけPDF自体から抽出する。"""
     soup = _get_soup(NEWS_LIST_URL)
 
     for entry in _iter_entries(soup):
         if entry["url"] == url:
             text = f"{entry['title']}\n{entry['summary']}"
-            return {"text": text, "image_url": None}
+            return {"text": text, "image_url": _fetch_pdf_image(url)}
 
     # 一覧から消えていた場合(ページ送り等)は最低限タイトルだけでも返す
     return {"text": "", "image_url": None}

@@ -14,11 +14,20 @@ og:image はサイト共通のロゴ/OGP画像を指しているだけのケー�
 フォールバックとしてのみ使う。
 """
 
+import base64
 import io
 from urllib.parse import urljoin
 
 from bs4 import BeautifulSoup
+from PIL import Image
 from pypdf import PdfReader
+
+# これより小さい画像(幅または高さ)はロゴ・バッジ・装飾線等とみなして代表画像の
+# 候補から除外する(実物のPDFで確認した値: ロゴ類は高さ76px以下、商品写真は199px以上)
+_PDF_IMAGE_MIN_SIDE = 120
+# 代表画像として埋め込む際の最大幅。これより大きい場合は縮小する(ユーザー要望：
+# PDF内の画像が大きすぎ/取得できていないことがあるため、縮小した上で確実に載せる)
+_PDF_IMAGE_MAX_WIDTH = 800
 
 # ロゴ・アイコン・バッジ等、キャンペーンごとに変化しない共通アセットと判定するためのキーワード
 _GENERIC_IMAGE_KEYWORDS = (
@@ -110,18 +119,72 @@ def parse_skylark_brand_news(html: str, base_url: str, limit: int) -> list[dict]
 
 
 def extract_pdf_detail(pdf_bytes: bytes) -> dict:
-    """PDFプレスリリースから本文テキストを抽出する(2026-12にコメダ珈琲店・ロイヤルホスト等、
-    複数チェーンがお知らせをPDF形式に切り替え、HTML前提のextract_detail()では
-    内容を一切取得できなくなっていたことが判明したため追加)。
+    """PDFプレスリリースから本文テキストと代表画像を抽出する(2026-12にコメダ珈琲店・
+    ロイヤルホスト等、複数チェーンがお知らせをPDF形式に切り替え、HTML前提の
+    extract_detail()では内容を一切取得できなくなっていたことが判明したため追加)。
 
-    PDFからは代表画像を確実に取り出す手段がないため、image_urlは常にNone
-    (load/ingest.py側でextractionMetadataのimageUrlフォールバックに任せる)。
+    PDF埋め込み画像はサイズがまちまち(数千px角の高解像度のものもある)で、そのまま
+    DBに持たせるとページが重くなる。また画像はPDF内部のバイナリであり外部に公開URLが
+    存在しないため、og:image等と同じ「URL文字列」としては扱えない。そこで埋め込み画像の
+    中から一番大きい(＝本文の商品写真である可能性が高い)ものを選び、表示に十分な
+    大きさまで縮小した上でBase64のdata URLとして埋め込む。
 
-    戻り値: {"text": str, "image_url": None}
+    戻り値: {"text": str, "image_url": str | None}
     """
     reader = PdfReader(io.BytesIO(pdf_bytes))
     pages_text = [page.extract_text() or "" for page in reader.pages]
-    return {"text": "\n".join(pages_text).strip(), "image_url": None}
+    return {
+        "text": "\n".join(pages_text).strip(),
+        "image_url": extract_pdf_image(pdf_bytes, reader=reader),
+    }
+
+
+def extract_pdf_image(pdf_bytes: bytes, reader: PdfReader | None = None) -> str | None:
+    """PDFに埋め込まれた画像の中から一番大きいものを選び、表示に十分な大きさまで
+    縮小した上でBase64のdata URLとして返す。本文テキストは一覧ページ側から既に
+    十分な情報が取れていてPDF自体は読まないチェーン(デニーズ等)でも、画像だけは
+    このPDFから補いたいケースがあるため、extract_pdf_detail()とは別に公開する。
+    """
+    reader = reader or PdfReader(io.BytesIO(pdf_bytes))
+    best_data: bytes | None = None
+    best_area = 0
+
+    for page in reader.pages:
+        for image_file in page.images:
+            try:
+                width, height = image_file.image.size
+            except Exception:
+                continue
+            if width < _PDF_IMAGE_MIN_SIDE or height < _PDF_IMAGE_MIN_SIDE:
+                continue
+            area = width * height
+            if area > best_area:
+                best_area = area
+                best_data = image_file.data
+
+    if best_data is None:
+        return None
+
+    try:
+        return _resize_to_data_url(best_data)
+    except Exception:
+        # 画像形式がPillowでデコードできない(CMYK JPEG等)場合は、無理に埋め込まず諦める
+        return None
+
+
+def _resize_to_data_url(image_bytes: bytes) -> str:
+    image = Image.open(io.BytesIO(image_bytes))
+    if image.mode not in ("RGB", "L"):
+        image = image.convert("RGB")
+
+    if image.width > _PDF_IMAGE_MAX_WIDTH:
+        new_height = round(image.height * _PDF_IMAGE_MAX_WIDTH / image.width)
+        image = image.resize((_PDF_IMAGE_MAX_WIDTH, new_height), Image.LANCZOS)
+
+    buffer = io.BytesIO()
+    image.save(buffer, format="JPEG", quality=82)
+    encoded = base64.b64encode(buffer.getvalue()).decode("ascii")
+    return f"data:image/jpeg;base64,{encoded}"
 
 
 def _content_image_url(soup: BeautifulSoup, base_url: str) -> str | None:
