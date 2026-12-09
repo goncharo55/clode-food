@@ -7,7 +7,7 @@ import {
   getAllChains,
 } from "@/lib/queries";
 import CampaignCard from "@/components/CampaignCard";
-import StationSearchForm from "@/components/StationSearchForm";
+import ChainSearchForm from "@/components/ChainSearchForm";
 import AdMaxSlot from "@/components/AdMaxSlot";
 import EventGanttCalendar from "@/components/EventGanttCalendar";
 import RankingList from "@/components/RankingList";
@@ -43,10 +43,10 @@ export default async function HomePage() {
             期間限定、見逃していませんか？
           </h1>
           <p className="mt-3 text-gray-600">
-            マック・スタバ・すき家など、飲食チェーン店の期間限定メニューをまとめてチェック。駅名を入れれば、今その街で体験できる期間限定が一覧でわかります。
+            マック・スタバ・すき家など、飲食チェーン店の期間限定メニューをまとめてチェック。チェーン名を入れれば、そのお店で今やっている期間限定が一覧でわかります。
           </p>
           <div className="mt-6 mx-auto max-w-md">
-            <StationSearchForm />
+            <ChainSearchForm />
           </div>
         </div>
       </section>

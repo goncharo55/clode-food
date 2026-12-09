@@ -1,5 +1,5 @@
 import Link from "next/link";
-import StationSearchForm from "@/components/StationSearchForm";
+import ChainSearchForm from "@/components/ChainSearchForm";
 import { SITE_NAME } from "@/lib/site";
 
 export default function Header() {
@@ -10,7 +10,7 @@ export default function Header() {
           🗓️ {SITE_NAME}
         </Link>
         <div className="flex-1 min-w-[200px] max-w-sm">
-          <StationSearchForm compact />
+          <ChainSearchForm compact />
         </div>
         <nav className="flex flex-wrap items-center gap-2 text-sm font-medium text-gray-600">
           <Link

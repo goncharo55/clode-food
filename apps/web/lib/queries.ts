@@ -71,6 +71,17 @@ export async function getAllChains() {
   return prisma.chain.findMany({ orderBy: { name: "asc" } });
 }
 
+/** 店名・チェーン名からチェーンを解決する（完全一致優先、部分一致にフォールバック） */
+export async function resolveChainByNameQuery(query: string) {
+  const trimmed = query.trim();
+  if (!trimmed) return null;
+
+  const exact = await prisma.chain.findFirst({ where: { name: trimmed } });
+  if (exact) return exact;
+
+  return prisma.chain.findFirst({ where: { name: { contains: trimmed } } });
+}
+
 export async function getCampaignsByChain(chainId: string, sort: CampaignSort = "ending") {
   const campaigns = await prisma.campaign.findMany({
     where: { ...currentOrUpcomingFilter(), chainId },
