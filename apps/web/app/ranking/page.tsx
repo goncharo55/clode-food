@@ -3,7 +3,6 @@ import { getRanking } from "@/lib/reactions";
 import RankingList from "@/components/RankingList";
 import { SITE_NAME } from "@/lib/site";
 
-export const revalidate = 600;
 
 export const metadata: Metadata = {
   title: "みんなの食べたい・食べたよランキング",

@@ -1,8 +1,20 @@
 import { ImageResponse } from "next/og";
 import { getCampaignById } from "@/lib/queries";
+import { prisma } from "@/lib/prisma";
 import { categoryVisual } from "@/lib/categoryVisuals";
 import { chainEmoji } from "@/lib/chainVisuals";
 import { formatPeriodJa } from "@/lib/dates";
+
+// 静的サイト(output: export)としてビルド時に書き出す
+export const dynamic = "force-static";
+
+export async function generateStaticParams() {
+  const campaigns = await prisma.campaign.findMany({
+    where: { status: { in: ["published", "archived"] } },
+    select: { id: true },
+  });
+  return campaigns.map((c) => ({ id: c.id }));
+}
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";

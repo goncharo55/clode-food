@@ -1,6 +1,9 @@
 import { ImageResponse } from "next/og";
 import { SITE_NAME } from "@/lib/site";
 
+// 静的サイト(output: export)としてビルド時に書き出す
+export const dynamic = "force-static";
+
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 

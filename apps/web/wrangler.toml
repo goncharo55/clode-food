@@ -1,0 +1,6 @@
+# Cloudflare Pages の設定(本番: manpuku-calendar.com)
+# 静的サイトは out/(STATIC_EXPORT=1 の next build)、/api/* は functions/ の Pages Functions が受ける。
+name = "manpuku-calendar"
+pages_build_output_dir = "out"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]

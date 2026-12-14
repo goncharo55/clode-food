@@ -3,6 +3,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { triggerDeploy } from "@/lib/triggerDeploy";
 import { prisma } from "@/lib/prisma";
 import { ADMIN_SESSION_COOKIE, checkPassword, requireAdmin, sessionCookieValue } from "@/lib/adminAuth";
 
@@ -96,6 +97,8 @@ export async function approveAction(
   }
 
   revalidatePath("/", "layout");
+  // 本番は静的サイトなので、承認内容を反映するには再ビルドが必要
+  triggerDeploy();
   redirect("/admin");
 }
 
@@ -129,5 +132,6 @@ export async function rejectAction(
   }
 
   revalidatePath("/admin");
+  triggerDeploy();
   redirect("/admin");
 }

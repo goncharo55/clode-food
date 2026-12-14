@@ -3,7 +3,6 @@ import { getWeeklyDigest } from "@/lib/digest";
 import { formatDateShortJa, formatDateJa } from "@/lib/dates";
 import CampaignCard from "@/components/CampaignCard";
 
-export const revalidate = 3600;
 
 function weekTitle(weekStart: Date): string {
   return `${formatDateShortJa(weekStart)}週の期間限定まとめ`;

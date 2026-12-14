@@ -1,0 +1,9 @@
+# 拡張子のない画像(Next.js のアイコン・OGP画像)を PNG として返す
+/icon
+  Content-Type: image/png
+/apple-icon
+  Content-Type: image/png
+/opengraph-image
+  Content-Type: image/png
+/campaigns/:id/opengraph-image
+  Content-Type: image/png

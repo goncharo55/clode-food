@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import { getAllAreas } from "@/lib/queries";
 import StationSearchForm from "@/components/StationSearchForm";
 
-export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "エリア・駅から探す",

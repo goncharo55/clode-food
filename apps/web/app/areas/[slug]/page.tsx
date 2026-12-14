@@ -7,7 +7,6 @@ import SortTabsClient from "@/components/SortTabsClient";
 import AreaCampaignGroups, { AreaCampaignGroupsView } from "@/components/AreaCampaignGroups";
 import { groupByChain } from "@/lib/campaignGrouping";
 
-export const revalidate = 3600;
 
 export async function generateStaticParams() {
   const areas = await getAllAreas();

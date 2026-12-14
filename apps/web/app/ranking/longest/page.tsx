@@ -4,7 +4,6 @@ import { prisma } from "@/lib/prisma";
 import { formatDateJa } from "@/lib/dates";
 import { SITE_NAME } from "@/lib/site";
 
-export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "販売期間が長い期間限定メニュー ランキング",

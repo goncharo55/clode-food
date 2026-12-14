@@ -16,7 +16,6 @@ import { currentYearMonthJa } from "@/lib/dates";
 import { SITE_NAME } from "@/lib/site";
 import { getRanking } from "@/lib/reactions";
 
-export const revalidate = 1800;
 
 export async function generateMetadata(): Promise<Metadata> {
   const yearMonth = currentYearMonthJa();

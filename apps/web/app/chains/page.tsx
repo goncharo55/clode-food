@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import { getAllChains } from "@/lib/queries";
 import { chainEmoji } from "@/lib/chainVisuals";
 
-export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "チェーン一覧",

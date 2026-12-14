@@ -20,3 +20,4 @@ apps/web/.agents/
 apps/web/.claude/
 apps/web/.windsurf/
 apps/web/skills-lock.json
+/apps/.static-build-hidden

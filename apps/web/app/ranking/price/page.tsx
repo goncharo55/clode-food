@@ -3,7 +3,6 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { SITE_NAME } from "@/lib/site";
 
-export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "期間限定メニュー 価格ランキング",

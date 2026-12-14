@@ -1,5 +1,8 @@
 import { ImageResponse } from "next/og";
 
+// 静的サイト(output: export)としてビルド時に書き出す
+export const dynamic = "force-static";
+
 export const size = { width: 180, height: 180 };
 export const contentType = "image/png";
 

@@ -8,7 +8,6 @@ import SortTabs from "@/components/SortTabs";
 import SortTabsClient from "@/components/SortTabsClient";
 import ChainCampaignGrid, { ChainCampaignGridView } from "@/components/ChainCampaignGrid";
 
-export const revalidate = 3600;
 
 export async function generateStaticParams() {
   const chains = await getAllChains();

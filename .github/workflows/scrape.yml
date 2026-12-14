@@ -2,6 +2,8 @@
 #
 # 動作にはリポジトリのSettings > Secrets and variables > Actions に
 # ANTHROPIC_API_KEY, INGEST_SECRET, INGEST_API_URL の登録が必要（docs/ops-notes.md参照）。
+# INGEST_API_URL は https://manpuku-calendar.pages.dev/api/ingest(Cloudflare Pages Functions)。
+# 終わると deploy.yml が続けてサイトを作り直す。
 # 未登録の場合、実行はスキップされずに失敗するのでActionsタブで確認すること。
 #
 name: Scrape limited-time campaigns

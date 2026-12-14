@@ -2,6 +2,9 @@ import type { MetadataRoute } from "next";
 import { prisma } from "@/lib/prisma";
 import { SITE_URL } from "@/lib/site";
 
+// 静的サイト(output: export)としてビルド時に書き出す
+export const dynamic = "force-static";
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [chains, areas, campaigns] = await Promise.all([
     prisma.chain.findMany({ select: { slug: true, updatedAt: true } }),

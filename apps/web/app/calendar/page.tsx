@@ -8,7 +8,6 @@ import SortTabsClient from "@/components/SortTabsClient";
 import CalendarCampaignSections, { CalendarCampaignSectionsView } from "@/components/CalendarCampaignSections";
 import EventGanttCalendar from "@/components/EventGanttCalendar";
 
-export const revalidate = 3600;
 
 export async function generateMetadata(): Promise<Metadata> {
   const yearMonth = currentYearMonthJa();

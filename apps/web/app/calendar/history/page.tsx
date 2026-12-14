@@ -4,7 +4,6 @@ import { getAllPublishedCampaigns, type CampaignWithRelations } from "@/lib/quer
 import { currentYearMonthJa } from "@/lib/dates";
 import CampaignCard from "@/components/CampaignCard";
 
-export const revalidate = 3600;
 
 export async function generateMetadata(): Promise<Metadata> {
   const yearMonth = currentYearMonthJa();

@@ -11,11 +11,11 @@ import { formatPeriodJa, formatDateJa, formatDateMonthDayJa } from "@/lib/dates"
 import { campaignLinkUrl } from "@/lib/campaignLink";
 import { SITE_URL } from "@/lib/site";
 
-export const revalidate = 3600;
 
 export async function generateStaticParams() {
+  // 終了済み(archived)のページもランキング等からリンクされているので書き出す
   const campaigns = await prisma.campaign.findMany({
-    where: { status: "published" },
+    where: { status: { in: ["published", "archived"] } },
     select: { id: true },
   });
   return campaigns.map((c) => ({ id: c.id }));
