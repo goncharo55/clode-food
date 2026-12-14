@@ -8,15 +8,22 @@ const IP_RATE_LIMIT_WINDOW_MS = 24 * 60 * 60 * 1000;
 async function verifyTurnstile(env: Env, token: string | undefined, ip: string): Promise<boolean> {
   // 秘密鍵が未設定ならボット判定は行わない(サイト側のキーも未設定でウィジェットが出ない構成)
   if (!env.TURNSTILE_SECRET_KEY) return true;
-  if (!token) return false;
+  if (!token) {
+    console.error("[reactions] Turnstile token is empty");
+    return false;
+  }
   try {
     const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
       method: "POST",
       body: new URLSearchParams({ secret: env.TURNSTILE_SECRET_KEY, response: token, remoteip: ip }),
     });
-    const data = (await res.json()) as { success?: boolean };
+    const data = (await res.json()) as { success?: boolean; "error-codes"?: string[]; hostname?: string };
+    if (data.success !== true) {
+      console.error("[reactions] Turnstile rejected", JSON.stringify(data["error-codes"]), data.hostname);
+    }
     return data.success === true;
-  } catch {
+  } catch (e) {
+    console.error("[reactions] Turnstile request failed", e);
     return false;
   }
 }
@@ -92,8 +99,9 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env, waitUnti
           do update set "count" = "CampaignReactionCount"."count" + 1, "updatedAt" = now()
         `;
       });
-    } catch {
-      // ユニーク制約違反(同時押しによる競合) = 既に存在する扱いとして無視
+    } catch (e) {
+      // ユニーク制約違反(同時押しによる競合) = 既に存在する扱いとして無視。それ以外の失敗はログに残す
+      console.error("[reactions] vote insert failed", e);
     }
     return json({ active: true, counts: await getCounts(sql, campaignId) });
   } finally {
