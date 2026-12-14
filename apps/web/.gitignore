@@ -47,3 +47,4 @@ next-env.d.ts
 /out
 /public/campaign-images
 /.dev.vars
+/.wrangler
