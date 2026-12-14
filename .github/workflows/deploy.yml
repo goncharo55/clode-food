@@ -45,10 +45,18 @@ jobs:
           NEXT_PUBLIC_SITE_URL: https://manpuku-calendar.com
           NEXT_PUBLIC_TURNSTILE_SITE_KEY: 0x4AAAAAAGG7-6ur6FzGFT1R
         run: npm run build:static
-      - name: Report size
+      - name: Check free-tier limits
+        # Pages 無料枠はファイル2万個・1ファイル25MiBまで。余裕を残して止め、data URL 画像の埋め込みも禁止する
         run: |
-          echo "files: $(find out -type f | wc -l) (Pages 無料枠の上限は 20,000)"
+          files=$(find out -type f | wc -l)
+          echo "files: $files (Pages 無料枠の上限は 20,000)"
           du -sh out
+          if [ "$files" -gt 18000 ]; then echo "::error::ファイル数が上限に近い: $files"; exit 1; fi
+          big=$(find out -type f -size +20M)
+          if [ -n "$big" ]; then echo "::error::20MB を超えるファイル: $big"; exit 1; fi
+          if grep -rl --include='*.html' --include='*.txt' 'data:image/' out | head -1 | grep -q .; then
+            echo "::error::ページに data URL 画像が埋め込まれている"; exit 1
+          fi
       - name: Deploy to Cloudflare Pages
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
