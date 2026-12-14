@@ -12,12 +12,21 @@
 5. `npx prisma migrate deploy` で本番DBにスキーマを適用
 6. `npx prisma db seed` は本番では通常不要（実データはスクレイパー経由で投入）
 
-## 2. Next.jsアプリのデプロイ（Vercel推奨）
+## 2. Next.jsアプリのデプロイ（Cloudflare Pages、2026-12-15〜）
 
-1. GitHubリポジトリを作成しプッシュ
-2. Vercelでリポジトリをインポート、Root Directoryを `apps/web` に設定
-3. 環境変数 `DATABASE_URL`、`ADMIN_PASSWORD` 等を設定
-4. デプロイ
+2026-12-15 に Vercel Hobby の使用量超過でアカウントごと停止したため、本番は Cloudflare Pages(無料)に移した。
+**本番は Vercel に置かない。**
+
+- 公開ページは `output: 'export'` の静的サイト。`npm run build:static`(apps/web)がビルド時だけ Supabase を読んで `out/` に書き出す
+  - `app/admin` と `app/api` はビルドの間だけ退避される(scripts/build-static.mjs)
+  - DB の Base64 画像は `public/campaign-images/` にファイルとして書き出してURL参照(scripts/export-images.ts, lib/imageUrl.ts)
+- `/api/reactions/*` と `/api/ingest` は Cloudflare Pages Functions(`apps/web/functions/`)。Pages 側のシークレット:
+  `DATABASE_URL` `INGEST_SECRET` `IP_HASH_SECRET` `TURNSTILE_SECRET_KEY`(`wrangler pages secret put`)
+- デプロイは GitHub Actions の `deploy.yml`。スクレイピング後・main への push・管理画面での承認時に走る
+  (Secrets: `DATABASE_URL` `CLOUDFLARE_API_TOKEN` `CLOUDFLARE_ACCOUNT_ID`)
+- 管理画面はローカルだけ: `cd apps/web && npm run dev` → http://localhost:3000/admin 。承認・却下すると `gh workflow run deploy.yml` で本番が作り直される
+- IPハッシュの削除(旧 Vercel Cron)は `anonymize-ip.yml` で毎日実行
+- 手元から直接デプロイする場合: `npm run build:static` → `npx wrangler pages deploy out --project-name manpuku-calendar --branch main`
 
 ## 3. スクレイパーの自動定期実行（GitHub Actions推奨）
 
@@ -36,7 +45,7 @@
    - `ANTHROPIC_API_KEY`: スクレイパー用に単体で発行するAnthropic APIキー
      （Claude Code利用とは別契約。https://console.anthropic.com で発行、利用量に応じ課金される）
    - `INGEST_SECRET`: `apps/web/.env` の `INGEST_SECRET` と同じ値
-   - `INGEST_API_URL`: 本番サイトの `/api/ingest`（例: `https://clode-food.vercel.app/api/ingest`）
+   - `INGEST_API_URL`: `https://manpuku-calendar.pages.dev/api/ingest`（Pages Functions）
    - （`DATABASE_URL`は不要。スクレイパーはDBに直接繋がず、常に`/api/ingest`経由で書き込む）
 3. `.github/workflows/scrape.yml` の雛形（本リポジトリに配置済み、`schedule:` はコメントアウト状態）
    のコメントを外して有効化
