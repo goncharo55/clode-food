@@ -29,7 +29,13 @@ async function verifyTurnstile(env: Env, token: string | undefined, ip: string):
 }
 
 export const onRequestPost: PagesFunction<Env> = async ({ request, env, waitUntil }) => {
-  let body: { campaignId?: string; reactionType?: string; clientToken?: string; turnstileToken?: string };
+  let body: {
+    campaignId?: string;
+    reactionType?: string;
+    clientToken?: string;
+    turnstileToken?: string;
+    turnstileError?: string;
+  };
   try {
     body = await request.json();
   } catch {
@@ -49,6 +55,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env, waitUnti
   const type = reactionType as ReactionType;
 
   const ip = request.headers.get("cf-connecting-ip") ?? "unknown";
+  if (body.turnstileError) console.error("[reactions] client-side Turnstile error:", String(body.turnstileError).slice(0, 100));
   if (!(await verifyTurnstile(env, turnstileToken, ip))) {
     return json({ error: "bot verification failed" }, 403);
   }

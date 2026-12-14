@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Script from "next/script";
 
 type ReactionType = "want_to_eat" | "have_eaten";
 type Counts = { want_to_eat: number; have_eaten: number };
 
 const CLIENT_TOKEN_KEY = "mc_client_token";
 const SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+const TURNSTILE_SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 
 function getClientToken(): string {
   if (typeof window === "undefined") return "";
@@ -32,6 +32,7 @@ declare global {
     turnstile?: {
       render: (container: HTMLElement, options: Record<string, unknown>) => string;
       execute: (container: HTMLElement, options?: Record<string, unknown>) => void;
+      reset: (widgetId: string) => void;
     };
   }
 }
@@ -44,8 +45,8 @@ export default function ReactionButtons({ campaignId }: { campaignId: string }) 
   });
   const [pending, setPending] = useState<ReactionType | null>(null);
   const widgetContainerRef = useRef<HTMLDivElement>(null);
-  const widgetRenderedRef = useRef(false);
-  const resolveTokenRef = useRef<((token: string) => void) | null>(null);
+  const widgetIdRef = useRef<string | null>(null);
+  const resolveTokenRef = useRef<((token: string, error?: string) => void) | null>(null);
 
   useEffect(() => {
     fetch(`/api/reactions/${campaignId}`)
@@ -63,32 +64,64 @@ export default function ReactionButtons({ campaignId }: { campaignId: string }) 
     }
   }, [campaignId]);
 
-  function handleTurnstileLoad() {
-    if (!window.turnstile || !widgetContainerRef.current || widgetRenderedRef.current) return;
-    widgetRenderedRef.current = true;
-    window.turnstile.render(widgetContainerRef.current, {
-      sitekey: SITE_KEY,
-      size: "invisible",
-      execution: "execute",
-      callback: (token: string) => {
-        resolveTokenRef.current?.(token);
-        resolveTokenRef.current = null;
-      },
-      "error-callback": () => {
-        resolveTokenRef.current?.("");
-        resolveTokenRef.current = null;
-      },
+  /** Turnstile のスクリプトを(まだなら)読み込む。押されたときに初めて読み込むので、ページ表示は重くならない */
+  function loadTurnstile(): Promise<void> {
+    if (window.turnstile) return Promise.resolve();
+    return new Promise((resolve, reject) => {
+      const existing = document.querySelector<HTMLScriptElement>(`script[src="${TURNSTILE_SRC}"]`);
+      const script = existing ?? document.createElement("script");
+      const done = () => (window.turnstile ? resolve() : reject(new Error("turnstile unavailable")));
+      script.addEventListener("load", done, { once: true });
+      script.addEventListener("error", () => reject(new Error("turnstile load error")), { once: true });
+      if (!existing) {
+        script.src = TURNSTILE_SRC;
+        script.async = true;
+        document.head.appendChild(script);
+      }
     });
   }
 
-  function getTurnstileToken(): Promise<string> {
+  /**
+   * ボット判定のトークンを取る。以前は next/script の onLoad でウィジェットを作っていたが、
+   * onLoad が呼ばれずウィジェットが作られないまま空のトークンを送り、投票が保存されていなかった。
+   * ここでは押されたときに確実に作ってから実行する。失敗した場合はエラーコードを返す。
+   */
+  async function getTurnstileToken(): Promise<{ token: string; error?: string }> {
+    if (!SITE_KEY) return { token: "" };
+    try {
+      await loadTurnstile();
+    } catch (e) {
+      return { token: "", error: e instanceof Error ? e.message : "load error" };
+    }
+    const ts = window.turnstile!;
+    const container = widgetContainerRef.current;
+    if (!container) return { token: "", error: "no container" };
+
     return new Promise((resolve) => {
-      if (!SITE_KEY || !window.turnstile || !widgetContainerRef.current || !widgetRenderedRef.current) {
-        resolve("");
-        return;
+      const timer = setTimeout(() => finish({ token: "", error: "timeout" }), 20000);
+      function finish(result: { token: string; error?: string }) {
+        clearTimeout(timer);
+        resolveTokenRef.current = null;
+        resolve(result);
       }
-      resolveTokenRef.current = resolve;
-      window.turnstile.execute(widgetContainerRef.current, {});
+      resolveTokenRef.current = (token: string, error?: string) => finish({ token, error });
+
+      if (widgetIdRef.current === null) {
+        widgetIdRef.current = ts.render(container, {
+          sitekey: SITE_KEY,
+          execution: "execute",
+          appearance: "interaction-only",
+          callback: (token: string) => resolveTokenRef.current?.(token),
+          "error-callback": (code: string) => {
+            resolveTokenRef.current?.("", `turnstile ${code}`);
+            return true;
+          },
+        });
+      } else {
+        // トークンは使い捨てなので、2回目以降はリセットしてから取り直す
+        ts.reset(widgetIdRef.current);
+      }
+      ts.execute(container, {});
     });
   }
 
@@ -102,12 +135,12 @@ export default function ReactionButtons({ campaignId }: { campaignId: string }) 
     setCounts((prev) => (prev ? { ...prev, [type]: prev[type] + delta } : prev));
 
     try {
-      const turnstileToken = await getTurnstileToken();
+      const { token: turnstileToken, error: turnstileError } = await getTurnstileToken();
       const clientToken = getClientToken();
       const res = await fetch("/api/reactions/toggle", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ campaignId, reactionType: type, clientToken, turnstileToken }),
+        body: JSON.stringify({ campaignId, reactionType: type, clientToken, turnstileToken, turnstileError }),
       });
       if (!res.ok) throw new Error("toggle failed");
       const data: { active: boolean; counts: Counts } = await res.json();
@@ -128,15 +161,9 @@ export default function ReactionButtons({ campaignId }: { campaignId: string }) 
   }
 
   return (
-    <div className="mt-4 flex items-center gap-3">
-      {SITE_KEY && (
-        <Script
-          src="https://challenges.cloudflare.com/turnstile/v0/api.js"
-          strategy="lazyOnload"
-          onLoad={handleTurnstileLoad}
-        />
-      )}
-      <div ref={widgetContainerRef} style={{ position: "absolute", width: 1, height: 1, overflow: "hidden" }} />
+    <div className="mt-4 flex flex-wrap items-center gap-3">
+      {/* ボット判定のウィジェット置き場。普段は見えず、確認が必要なときだけチェック欄が出る */}
+      <div ref={widgetContainerRef} className="basis-full empty:hidden" />
 
       <button
         type="button"
