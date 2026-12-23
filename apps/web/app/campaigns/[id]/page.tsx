@@ -10,6 +10,7 @@ import ReactionButtons from "@/components/ReactionButtons";
 import { formatPeriodJa, formatDateJa, formatDateMonthDayJa } from "@/lib/dates";
 import { campaignLinkUrl } from "@/lib/campaignLink";
 import { SITE_URL } from "@/lib/site";
+import { isThinStubCampaign } from "@/lib/campaignQuality";
 
 
 export async function generateStaticParams() {
@@ -42,6 +43,7 @@ export async function generateMetadata({
     description,
     openGraph: { title, description },
     twitter: { card: "summary_large_image", title, description },
+    ...(isThinStubCampaign(campaign) ? { robots: { index: false, follow: true } } : {}),
   };
 }
 

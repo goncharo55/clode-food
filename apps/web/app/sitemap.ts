@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { prisma } from "@/lib/prisma";
 import { SITE_URL } from "@/lib/site";
+import { isThinStubCampaign } from "@/lib/campaignQuality";
 
 // 静的サイト(output: export)としてビルド時に書き出す
 export const dynamic = "force-static";
@@ -11,7 +12,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     prisma.area.findMany({ select: { slug: true, updatedAt: true } }),
     prisma.campaign.findMany({
       where: { status: "published" },
-      select: { id: true, updatedAt: true },
+      select: { id: true, updatedAt: true, title: true, targetProducts: true },
     }),
   ]);
 
@@ -44,12 +45,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.6,
   }));
 
-  const campaignEntries: MetadataRoute.Sitemap = campaigns.map((c) => ({
-    url: `${SITE_URL}/campaigns/${c.id}`,
-    lastModified: c.updatedAt,
-    changeFrequency: "daily",
-    priority: 0.5,
-  }));
+  const campaignEntries: MetadataRoute.Sitemap = campaigns
+    .filter((c) => !isThinStubCampaign(c))
+    .map((c) => ({
+      url: `${SITE_URL}/campaigns/${c.id}`,
+      lastModified: c.updatedAt,
+      changeFrequency: "daily",
+      priority: 0.5,
+    }));
 
   return [...staticEntries, ...chainEntries, ...areaEntries, ...campaignEntries];
 }
