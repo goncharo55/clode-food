@@ -11,6 +11,7 @@ import { formatPeriodJa, formatDateJa, formatDateMonthDayJa } from "@/lib/dates"
 import { campaignLinkUrl } from "@/lib/campaignLink";
 import { SITE_URL } from "@/lib/site";
 import { isThinStubCampaign } from "@/lib/campaignQuality";
+import { UBER_EATS_AFFILIATE_URL, UBER_EATS_AFFILIATE_PIXEL_URL } from "@/lib/affiliateLinks";
 
 
 export async function generateStaticParams() {
@@ -298,13 +299,22 @@ export default async function CampaignDetailPage({
           <dt className="w-28 shrink-0 text-sm font-semibold text-gray-500">デリバリー</dt>
           <dd>
             <a
-              href="https://www.ubereats.com/jp"
+              href={UBER_EATS_AFFILIATE_URL}
               target="_blank"
-              rel="noopener noreferrer"
+              rel="nofollow noopener noreferrer"
+              referrerPolicy="no-referrer-when-downgrade"
               className="font-medium text-orange-600 hover:underline"
             >
               Uber Eatsで注文する ↗
             </a>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={UBER_EATS_AFFILIATE_PIXEL_URL}
+              width={1}
+              height={1}
+              alt=""
+              className="hidden"
+            />
             <p className="mt-1 text-xs text-gray-400">
               対応エリア・店舗はUber Eatsアプリ・サイトでご確認ください。
             </p>
