@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { resolveStoredImageUrl } from "@/lib/campaignImage";
 import type { Prisma } from "@prisma/client";
 
 type IngestPayload = {
@@ -99,6 +100,7 @@ export async function POST(request: NextRequest) {
   }
 
   try {
+    const imageUrl = await resolveStoredImageUrl(payload.imageUrl);
     const campaign = await prisma.campaign.create({
       data: {
         chainId: chain.id,
@@ -107,7 +109,7 @@ export async function POST(request: NextRequest) {
         startDate,
         endDate,
         targetProducts: payload.targetProducts ?? [],
-        imageUrl: payload.imageUrl,
+        imageUrl,
         sourceUrl: payload.sourceUrl,
         status: resolveInitialStatus(payload.extractionMetadata),
         extractionMetadata: payload.extractionMetadata as Prisma.InputJsonValue | undefined,
