@@ -7,6 +7,8 @@ export type Env = {
   INGEST_SECRET?: string;
   IP_HASH_SECRET?: string;
   TURNSTILE_SECRET_KEY?: string;
+  CAMPAIGN_IMAGES: R2Bucket;
+  CAMPAIGN_IMAGES_PUBLIC_URL: string;
 };
 
 export function connect(env: Env) {

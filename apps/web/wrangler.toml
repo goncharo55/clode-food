@@ -4,3 +4,10 @@ name = "manpuku-calendar"
 pages_build_output_dir = "out"
 compatibility_date = "2026-12-01"
 compatibility_flags = ["nodejs_compat"]
+
+[[r2_buckets]]
+binding = "CAMPAIGN_IMAGES"
+bucket_name = "manpuku-campaign-images"
+
+[vars]
+CAMPAIGN_IMAGES_PUBLIC_URL = "https://img.manpuku-calendar.com"

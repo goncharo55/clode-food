@@ -1,5 +1,6 @@
 // /api/ingest — スクレイパー(GitHub Actions)からの取り込み口(旧 app/api/ingest と同じ挙動)
 import { connect, json, newId, type Env } from "../_lib/db";
+import { resolveStoredImageUrl } from "../_lib/image";
 
 type IngestPayload = {
   chainSlug: string;
@@ -71,6 +72,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env, waitUnti
     if (existing.length > 0) return json({ id: existing[0].id, created: false, status: existing[0].status });
 
     const id = newId();
+    const imageUrl = await resolveStoredImageUrl(env, payload.imageUrl);
     try {
       await sql`
         insert into "Campaign" (
@@ -78,7 +80,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env, waitUnti
           "imageUrl", "sourceUrl", "status", "extractionMetadata", "createdAt", "updatedAt"
         ) values (
           ${id}, ${chains[0].id}, ${payload.title}, ${payload.description ?? null}, ${startDate}, ${endDate},
-          ${sql.json((payload.targetProducts ?? []) as never)}, ${payload.imageUrl ?? null}, ${payload.sourceUrl},
+          ${sql.json((payload.targetProducts ?? []) as never)}, ${imageUrl ?? null}, ${payload.sourceUrl},
           ${status}::"CampaignStatus",
           ${payload.extractionMetadata ? sql.json(payload.extractionMetadata as never) : null},
           now(), now()
